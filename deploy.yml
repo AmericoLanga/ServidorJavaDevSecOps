@@ -1,0 +1,14 @@
+---
+- name: Deploy seguro do servidor java com Docker
+  hosts: local
+  tasks:
+
+ -name: Garantir que o container java DevSecOps esta a rodar
+   community.docker.docker_container_container:
+   name: container-java-v2
+   image: meu-servidor-java:v2
+   state: started
+   restart_policy: always
+   ports:
+   - "8082:8082"
+...

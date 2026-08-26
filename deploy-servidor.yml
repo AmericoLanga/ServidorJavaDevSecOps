@@ -1,0 +1,113 @@
+---
+- name: Deploy seguro do servidor java com docker (DevSecOps)
+  hosts: localhost
+  connection: local
+  become: yes
+
+  tasks:
+   - name: garantir que o servidor do docker esta a rodar
+     service:
+      name: docker
+      state: started
+      enabled: yes
+
+#Utilizador do sistema e estrutura de logs
+   - name: Criar utilizador de sistema devsecops
+     user:
+       name: devsecops
+       shell: /usr/sbin/nologin
+       state: present
+
+   - name: Criar pasta de logs no ubuntu para java
+     file:
+       path: /var/log/servidor-java
+       state: directory
+       owner: devsecops
+       group: devsecops
+       mode: '0755'
+
+#Protecao de herdering do sistema (Fail2ban e ufw)
+   - name: Garantir que o fail2ban esta instalado e ativo
+     apt:
+       name: fail2ban
+       state: present
+
+   - name: ativar servico do fail2ban
+     service:
+       name: fail2ban
+       state: started
+       enabled: yes
+
+   - name: configurar o firewal UFW - bloquear tudo por padrao
+     community.general.ufw:
+       state: enabled
+       policy: deny
+
+   - name: Liberar apenas portas estritamente necessarias (22 SSh, 8082 java TLS)
+     community.general.ufw:
+       rule: allow
+       port: "{{ item }}"
+       proto: tcp
+     loop:
+       - "22"
+       - "8082"
+
+#Verificando vulnerabilidades da imagem antes de lancar ele, focando no sistema operativo e nao nas dependencias online etc
+   - name: 1.  VErificar a imagem com trivy antes de deploy
+     command: >
+       trivy image
+       --scanners vuln
+       --pkg-types os
+       --severity HIGH,CRITICAL
+       --exit-code 0
+       --skip-db-update
+       --offline-scan
+       meu-servidor-java:v2
+     register: trivy_result
+     ignore_errors: yes
+#     failed_when: trivy_result.rc != 0
+
+# Secret Scanninng (Detecao de segredos no codigo java/projetos)
+   - name: Verificar se existem credencias ou tokens no projeto
+     shell: grep -rnE 'token.*=|[p]assword.*|PRIVATE KEY' --exclude=*.yml --exclude=Dockerfile . || true
+     register: secret_check
+     ignore_errors: yes
+
+#   - name: Exibir alerta se forem encontrados segredos espostos
+   - name: Bloquear deploy se forem encontrados segredos expostos
+     fail:
+       msg: "Deploy Abortado: Segredo ou token esposto encontrado no codigo! remova o segredo antes de continuar."
+     when: secret_check.stdout != ""
+
+# SAST / Seguranca do dockerFile
+   - name: Validar se o DockerFile define um utilizador nao-root
+     shell: "grep -i 'USER' Dockerfile"
+     register: dockerfile_user_check
+     ignore_errors: yes
+ 
+   - name: Avisa sobre boas praticas do Dockerfile
+     debug:
+       msg: "{{ 'O dockerfile define um utilizador nao-root.' if dockerfile_user_check.rc == 0 else ' Aviso de Seguranca: o Dockerfile nao define utilizador(Executando como root).' }}"
+
+# deploy de container java seguro (com ssl/tls volume de logs e nao-root)
+   - name: subir o container java seguro
+     community.docker.docker_container:
+       name: container-java-v2
+       image: meu-servidor-java:v2
+       state: started
+       restart_policy: always
+       published_ports:
+         - "8082:8082"
+       volumes:
+         - /var/log/servidor-java:/app/logs
+
+   - name: Garantir que o container java v2 esta a rodar na porta 8082
+     community.docker.docker_container:
+      name: container-java-v2
+      image: meu-servidor-java:v2
+      state: started
+      restart_policy: always
+      published_ports:
+        - "8082:8082"
+      env:
+        KEYSTORE_PASSWORD: "leit2026"

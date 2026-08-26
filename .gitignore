@@ -1,0 +1,6 @@
+*.class
+*.jks
+*.p12
+*.pem
+hosts
+.DS_Store
