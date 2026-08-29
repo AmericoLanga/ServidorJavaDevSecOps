@@ -22,10 +22,7 @@ ansible-playbook deploy-servidor.yml
 ## 📸 Evidências de Execução
 
 ### 1. Execução do Ansible (Pipeline Limpa)
-![Resultado do Ansible - PLAY RECAP]
 <img width="1366" height="728" alt="qq" src="https://github.com/user-attachments/assets/919b38ce-d7e6-4d2c-9a68-78338e9512cd" />
 
-
 ### 2. Container Docker Ativo (Porta 8082)
-![Container Docker em Execução]
 <img width="1366" height="728" alt="PrintDevSecOps" src="https://github.com/user-attachments/assets/d3d85429-7306-4dc9-89fe-105b6dd3a42f" />
