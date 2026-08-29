@@ -18,11 +18,13 @@ Projeto prático de automação de infraestrutura segura (IaC) e esteira de depl
 ## 🚀 Como Executar
 ```bash
 ansible-playbook deploy-servidor.yml
+```
 
 ## 📸 Evidências de Execução
 
 ### 1. Execução do Ansible (Pipeline Limpa)
-<img width="1366" height="728" alt="qq" src="https://github.com/user-attachments/assets/919b38ce-d7e6-4d2c-9a68-78338e9512cd" />
+<img width="1366" height="728" alt="qq" src="https://github.com/user-attachments/assets/89301fc5-bcc7-461f-87ec-d1b8361d7807" />
+
 
 ### 2. Container Docker Ativo (Porta 8082)
-<img width="1366" height="728" alt="PrintDevSecOps" src="https://github.com/user-attachments/assets/d3d85429-7306-4dc9-89fe-105b6dd3a42f" />
+<img width="1366" height="728" alt="PrintDevSecOps" src="https://github.com/user-attachments/assets/c3043e6c-26a0-4414-a264-5706be675a43" />
